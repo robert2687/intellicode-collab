@@ -14,7 +14,7 @@ interface AIPanelProps {
 
 export function AIPanel({ code, onCodeChange }: AIPanelProps) {
   return (
-    <aside className="flex w-96 flex-col gap-4 rounded-lg border bg-card p-4 shrink-0">
+    <aside className="flex flex-col gap-4 rounded-lg border bg-card p-4 shrink-0 h-full">
       <div className="flex items-center gap-2">
         <Bot className="h-6 w-6 text-primary" />
         <h2 className="font-headline text-lg font-bold">AI Assistant</h2>
