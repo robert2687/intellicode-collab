@@ -1,19 +1,35 @@
-import { Textarea } from './ui/textarea';
+'use client';
+
+import Editor from '@monaco-editor/react';
+import { useTheme } from 'next-themes';
 
 interface CodeEditorProps {
   code: string;
   onCodeChange: (code: string) => void;
+  language?: string;
 }
 
-export function CodeEditor({ code, onCodeChange }: CodeEditorProps) {
+export function CodeEditor({ code, onCodeChange, language = 'javascript' }: CodeEditorProps) {
+  
+  // Note: The theme is currently hardcoded to dark in layout.tsx.
+  // If a theme switcher is added in the future, this will adapt.
+  const editorTheme = 'vs-dark'; 
+
   return (
-    <div className="h-full w-full p-2">
-       <Textarea
+    <div className="h-full w-full">
+      <Editor
+        height="100%"
+        language={language}
+        theme={editorTheme}
         value={code}
-        onChange={(e) => onCodeChange(e.target.value)}
-        className="h-full w-full resize-none rounded-md bg-background font-code text-sm !border-0 focus:ring-0 focus:!ring-offset-0 focus-visible:!ring-0 focus-visible:!ring-offset-0"
-        placeholder="Type your code here..."
-        aria-label="Code Editor"
+        onChange={(value) => onCodeChange(value || '')}
+        options={{
+          minimap: { enabled: false },
+          fontSize: 14,
+          wordWrap: 'on',
+          scrollBeyondLastLine: false,
+          automaticLayout: true,
+        }}
       />
     </div>
   );

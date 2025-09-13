@@ -1,4 +1,5 @@
 import type {NextConfig} from 'next';
+import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -29,6 +30,15 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
+  },
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.plugins.push(new MonacoWebpackPlugin({
+        languages: ['javascript', 'typescript', 'json', 'css', 'html'],
+        filename: 'static/[name].worker.js',
+      }));
+    }
+    return config;
   },
 };
 
