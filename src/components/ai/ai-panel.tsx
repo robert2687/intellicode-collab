@@ -7,6 +7,7 @@ import { SuggestImprovementsPanel } from './suggest-improvements-panel';
 import { GenerateCodePanel } from './generate-code-panel';
 import { Bot } from 'lucide-react';
 import { GenerateApplicationPanel } from './generate-application-panel';
+import { CaptionImagePanel } from './caption-image-panel';
 
 interface AIPanelProps {
   code: string;
@@ -21,12 +22,13 @@ export function AIPanel({ code, onCodeChange }: AIPanelProps) {
         <h2 className="font-headline text-lg font-bold">AI Assistant</h2>
       </div>
       <Tabs defaultValue="explain" className="flex flex-1 flex-col overflow-hidden">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="explain">Explain</TabsTrigger>
           <TabsTrigger value="fix">Fix</TabsTrigger>
           <TabsTrigger value="improve">Improve</TabsTrigger>
           <TabsTrigger value="generate">Generate</TabsTrigger>
           <TabsTrigger value="architect">Architect</TabsTrigger>
+          <TabsTrigger value="caption">Captioner</TabsTrigger>
         </TabsList>
         <TabsContent value="explain" className="flex-1 overflow-auto mt-4">
           <ExplainCodePanel code={code} />
@@ -42,6 +44,9 @@ export function AIPanel({ code, onCodeChange }: AIPanelProps) {
         </TabsContent>
         <TabsContent value="architect" className="flex-1 overflow-auto mt-4">
             <GenerateApplicationPanel onCodeChange={onCodeChange} />
+        </TabsContent>
+        <TabsContent value="caption" className="flex-1 overflow-auto mt-4">
+            <CaptionImagePanel />
         </TabsContent>
       </Tabs>
     </aside>
