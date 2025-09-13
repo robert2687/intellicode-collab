@@ -73,10 +73,6 @@ const generateAppFlow = ai.defineFlow(
     
     const llmResponse = await ai.generate({
         prompt: promptText,
-        model: 'googleai/gemini-1.5-pro-latest',
-        config: {
-            temperature: 0.7,
-        },
     });
 
     const generatedCode = llmResponse.text;
