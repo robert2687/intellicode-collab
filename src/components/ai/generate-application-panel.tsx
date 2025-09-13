@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
-import { generateApplication, GenerateApplicationOutput } from '@/ai/flows/generate-application';
-import { Rocket, Loader, Copy, Check, Terminal } from 'lucide-react';
+import { prototypeApp, PrototypeAppOutput } from '@/ai/flows/prototype-app';
+import { Rocket, Loader, Copy, Check, Terminal, Image as ImageIcon } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '../ui/label';
+import { Input } from '../ui/input';
 
 interface GenerateApplicationPanelProps {
   onCodeChange: (newCode: string) => void;
@@ -15,17 +16,37 @@ interface GenerateApplicationPanelProps {
 
 export function GenerateApplicationPanel({ onCodeChange }: GenerateApplicationPanelProps) {
   const [description, setDescription] = useState('');
-  const [result, setResult] = useState<GenerateApplicationOutput | null>(null);
+  const [image, setImage] = useState<File | null>(null);
+  const [result, setResult] = useState<PrototypeAppOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files[0]) {
+      setImage(event.target.files[0]);
+    }
+  };
+
+  const fileToDataUri = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
 
   const handleGenerate = async () => {
     setIsLoading(true);
     setError(null);
     setResult(null);
     try {
-      const res = await generateApplication({ description });
+      let imageDataUri: string | undefined = undefined;
+      if (image) {
+        imageDataUri = await fileToDataUri(image);
+      }
+      const res = await prototypeApp({ description, imageDataUri });
       setResult(res);
     } catch (e: any) {
       setError('Failed to generate application. Please try again.');
@@ -50,7 +71,7 @@ export function GenerateApplicationPanel({ onCodeChange }: GenerateApplicationPa
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <p className="text-sm text-muted-foreground">Generate an entire application from a description.</p>
+      <p className="text-sm text-muted-foreground">Generate an entire application from a description and an optional image.</p>
       
       <div className="space-y-2">
         <Label htmlFor="app-description-textarea">Application Description</Label>
@@ -62,10 +83,18 @@ export function GenerateApplicationPanel({ onCodeChange }: GenerateApplicationPa
           rows={6}
         />
       </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="image-upload">Visual Inspiration (Optional)</Label>
+        <div className="flex items-center gap-2">
+            <ImageIcon className="h-5 w-5 text-muted-foreground" />
+            <Input id="image-upload" type="file" accept="image/*" onChange={handleFileChange} className="text-sm" />
+        </div>
+      </div>
       
       <Button onClick={handleGenerate} disabled={isLoading || !description}>
         {isLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <Rocket className="mr-2 h-4 w-4" />}
-        Generate Application
+        Prototype with AI
       </Button>
 
       {error && (
