@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Header } from '@/components/header';
 import { AppSidebar } from '@/components/app-sidebar';
 import { MainPanel } from '@/components/main-panel';
@@ -23,8 +23,40 @@ const num = 5;
 console.log(\`The factorial of \${num} is \${factorial(num)}\`);
 `;
 
+const LOCAL_STORAGE_KEY = 'intellicode-collab-code';
+
 export default function Home() {
-  const [code, setCode] = useState<string>(initialCode);
+  const [code, setCode] = useState<string>('');
+  const [isClient, setIsClient] = useState(false)
+
+  useEffect(() => {
+    setIsClient(true)
+    try {
+      const savedCode = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (savedCode) {
+        setCode(savedCode);
+      } else {
+        setCode(initialCode);
+      }
+    } catch (e) {
+      console.warn("Could not restore session from localStorage.", e);
+      setCode(initialCode);
+    }
+  }, []);
+  
+  useEffect(() => {
+    if (isClient) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, code);
+      } catch (e) {
+        console.warn("Could not save session to localStorage.", e);
+      }
+    }
+  }, [code, isClient]);
+  
+  if (!isClient) {
+    return null; // or a loading spinner
+  }
 
   return (
     <div className="flex h-screen flex-col bg-background">
