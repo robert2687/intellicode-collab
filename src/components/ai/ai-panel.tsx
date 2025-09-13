@@ -1,0 +1,44 @@
+'use client';
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ExplainCodePanel } from './explain-code-panel';
+import { FixCodePanel } from './fix-code-panel';
+import { SuggestImprovementsPanel } from './suggest-improvements-panel';
+import { GenerateCodePanel } from './generate-code-panel';
+import { Bot } from 'lucide-react';
+
+interface AIPanelProps {
+  code: string;
+  onCodeChange: (code: string) => void;
+}
+
+export function AIPanel({ code, onCodeChange }: AIPanelProps) {
+  return (
+    <aside className="flex w-96 flex-col gap-4 rounded-lg border bg-card p-4 shrink-0">
+      <div className="flex items-center gap-2">
+        <Bot className="h-6 w-6 text-primary" />
+        <h2 className="font-headline text-lg font-bold">AI Assistant</h2>
+      </div>
+      <Tabs defaultValue="explain" className="flex flex-1 flex-col overflow-hidden">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="explain">Explain</TabsTrigger>
+          <TabsTrigger value="fix">Fix</TabsTrigger>
+          <TabsTrigger value="improve">Improve</TabsTrigger>
+          <TabsTrigger value="generate">Generate</TabsTrigger>
+        </TabsList>
+        <TabsContent value="explain" className="flex-1 overflow-auto mt-4">
+          <ExplainCodePanel code={code} />
+        </TabsContent>
+        <TabsContent value="fix" className="flex-1 overflow-auto mt-4">
+          <FixCodePanel code={code} onCodeChange={onCodeChange} />
+        </TabsContent>
+        <TabsContent value="improve" className="flex-1 overflow-auto mt-4">
+          <SuggestImprovementsPanel code={code} />
+        </TabsContent>
+        <TabsContent value="generate" className="flex-1 overflow-auto mt-4">
+          <GenerateCodePanel onCodeChange={onCodeChange} />
+        </TabsContent>
+      </Tabs>
+    </aside>
+  );
+}
